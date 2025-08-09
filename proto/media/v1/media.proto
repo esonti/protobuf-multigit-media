@@ -1,0 +1,216 @@
+syntax = "proto3";
+
+package media.v1;
+
+option go_package = "github.com/example/protobuf-multigit-media/pkg/gen/media/v1;mediav1";
+
+import "google/protobuf/timestamp.proto";
+import "statistics/v1/statistics.proto";
+import "common/v1/identifier.proto";
+import "common/v1/certification.proto";
+
+// MediaStreamingService provides video streaming and interaction capabilities
+service MediaStreamingService {
+  // ListVideos returns available videos
+  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
+  
+  // GetVideo returns details about a specific video
+  rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
+  
+  // GetStreamUrl returns streaming URL for a video
+  rpc GetStreamUrl(GetStreamUrlRequest) returns (GetStreamUrlResponse);
+  
+  // RecordLike records a like for a video stream
+  rpc RecordLike(RecordLikeRequest) returns (RecordLikeResponse);
+  
+  // RecordUnlike records an unlike for a video stream
+  rpc RecordUnlike(RecordUnlikeRequest) returns (RecordUnlikeResponse);
+  
+  // GetVideoStatistics returns statistics for a video
+  rpc GetVideoStatistics(GetVideoStatisticsRequest) returns (GetVideoStatisticsResponse);
+}
+
+// Video represents a video in the media library
+message Video {
+  // Unique video identifier
+  common.v1.Identifier id = 1;
+  
+  // Video title
+  string title = 2;
+  
+  // Video description
+  string description = 3;
+  
+  // Duration in seconds
+  int64 duration_seconds = 4;
+  
+  // Available stream formats
+  repeated StreamFormat available_formats = 5;
+  
+  // Thumbnail URL
+  string thumbnail_url = 6;
+  
+  // Upload timestamp
+  google.protobuf.Timestamp uploaded_at = 7;
+  
+  // Content certification information
+  common.v1.CertifiedBy content_certification = 8;
+}
+
+// StreamFormat represents available streaming formats
+enum StreamFormat {
+  STREAM_FORMAT_UNSPECIFIED = 0;
+  STREAM_FORMAT_HLS = 1;
+  STREAM_FORMAT_WEBRTC = 2;
+  STREAM_FORMAT_DASH = 3;
+}
+
+// Request to list videos
+message ListVideosRequest {
+  // Optional pagination offset
+  int32 offset = 1;
+  
+  // Optional pagination limit
+  int32 limit = 2;
+  
+  // Optional search query
+  string search_query = 3;
+}
+
+// Response containing list of videos
+message ListVideosResponse {
+  // List of videos
+  repeated Video videos = 1;
+  
+  // Total count of videos
+  int64 total_count = 2;
+  
+  // Current offset
+  int32 offset = 3;
+  
+  // Current limit
+  int32 limit = 4;
+}
+
+// Request to get a specific video
+message GetVideoRequest {
+  // Video identifier
+  common.v1.Identifier video_id = 1;
+}
+
+// Response containing video details
+message GetVideoResponse {
+  // Video details
+  Video video = 1;
+  
+  // Success indicator
+  bool success = 2;
+  
+  // Optional error message
+  string error_message = 3;
+}
+
+// Request to get stream URL
+message GetStreamUrlRequest {
+  // Video identifier
+  common.v1.Identifier video_id = 1;
+  
+  // Desired stream format
+  StreamFormat format = 2;
+  
+  // Optional quality preference
+  string quality = 3;
+  
+  // Optional request identifier for tracking
+  common.v1.Identifier request_id = 4;
+}
+
+// Response containing stream URL
+message GetStreamUrlResponse {
+  // Streaming URL
+  string stream_url = 1;
+  
+  // Stream format
+  StreamFormat format = 2;
+  
+  // Quality
+  string quality = 3;
+  
+  // URL expiration time
+  google.protobuf.Timestamp expires_at = 4;
+  
+  // Success indicator
+  bool success = 5;
+  
+  // Optional error message
+  string error_message = 6;
+}
+
+// Request to record a like
+message RecordLikeRequest {
+  // Video identifier
+  common.v1.Identifier video_id = 1;
+  
+  // Stream format being watched
+  StreamFormat stream_format = 2;
+  
+  // User identifier (optional)
+  common.v1.Identifier user_id = 3;
+}
+
+// Response after recording a like
+message RecordLikeResponse {
+  // Success indicator
+  bool success = 1;
+  
+  // Optional error message
+  string error_message = 2;
+  
+  // Recorded statistic
+  statistics.v1.VideoStatistic statistic = 3;
+}
+
+// Request to record an unlike
+message RecordUnlikeRequest {
+  // Video identifier
+  common.v1.Identifier video_id = 1;
+  
+  // Stream format being watched
+  StreamFormat stream_format = 2;
+  
+  // User identifier (optional)
+  common.v1.Identifier user_id = 3;
+}
+
+// Response after recording an unlike
+message RecordUnlikeResponse {
+  // Success indicator
+  bool success = 1;
+  
+  // Optional error message
+  string error_message = 2;
+  
+  // Recorded statistic
+  statistics.v1.VideoStatistic statistic = 3;
+}
+
+// Request to get video statistics
+message GetVideoStatisticsRequest {
+  // Video identifier
+  common.v1.Identifier video_id = 1;
+  
+  // Optional stream format filter
+  StreamFormat stream_format = 2;
+}
+
+// Response containing video statistics
+message GetVideoStatisticsResponse {
+  // Statistics summary
+  statistics.v1.VideoStatisticsSummary summary = 1;
+  
+  // Success indicator
+  bool success = 2;
+  
+  // Optional error message
+  string error_message = 3;
+}

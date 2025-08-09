@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package statistics.v1;
+
+option go_package = "github.com/example/protobuf-multigit-media/pkg/gen/statistics/v1;statisticsv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/identifier.proto";
+import "common/v1/certification.proto";
+
+// VideoStatistic represents a like or unlike action on a video
+message VideoStatistic {
+  // Unique identifier for the statistic entry
+  common.v1.Identifier id = 1;
+  
+  // Video identifier
+  common.v1.Identifier video_id = 2;
+  
+  // Stream format (hls, webrtc, etc.)
+  string stream_format = 3;
+  
+  // Type of statistic
+  StatisticType type = 4;
+  
+  // Timestamp when the action occurred
+  google.protobuf.Timestamp timestamp = 5;
+  
+  // User identifier (optional)
+  common.v1.Identifier user_id = 6;
+  
+  // Certification that this statistic is valid
+  common.v1.CertifiedBy certified_by = 7;
+}
+
+// Types of statistics that can be recorded
+enum StatisticType {
+  STATISTIC_TYPE_UNSPECIFIED = 0;
+  STATISTIC_TYPE_LIKE = 1;
+  STATISTIC_TYPE_UNLIKE = 2;
+}
+
+// VideoStatisticsSummary provides aggregated statistics for a video
+message VideoStatisticsSummary {
+  // Video identifier
+  common.v1.Identifier video_id = 1;
+  
+  // Stream format
+  string stream_format = 2;
+  
+  // Total number of likes
+  int64 like_count = 3;
+  
+  // Total number of unlikes
+  int64 unlike_count = 4;
+  
+  // Last updated timestamp
+  google.protobuf.Timestamp last_updated = 5;
+  
+  // Certification that these statistics are accurate
+  common.v1.CertifiedBy certified_by = 6;
+}
